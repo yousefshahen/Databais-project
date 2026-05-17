@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Management Database System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* 1. THE SETUP & DARK TECH THEME */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000000;
+            display: grid;
+            gap: 60px;
+            grid-template-columns: 1fr;
+            margin: 0;
+            min-height: 100vh;
+            padding: 40px 0;
+            place-items: center;
+            overflow-x: hidden;
+            font-family: 'Lato', sans-serif;
+            cursor: none; /* Hide default cursor */
+        }
+
+        /* Custom Cursor Styles */
+        .custom-cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #00FF88;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s;
+            box-shadow: 0 0 10px #00FF88, inset 0 0 5px #00FF88;
+        }
+
+        .cursor-glow {
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, rgba(0, 123, 255, 0.4) 0%, transparent 70%);
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            transition: width 0.2s, height 0.2s;
+        }
+
+        /* Fixed Animated Background Canvas */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        p {
+            margin: 0;
+            margin-bottom: 15px;
+        }
+
+        .slide-container {
+            align-items: center;
+            background-color: rgba(5, 5, 8, 0.6);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0, 123, 255, 0.15);
+            display: flex;
+            flex-direction: column;
+            height: 720px;
+            justify-content: center;
+            overflow: hidden;
+            padding: 60px;
+            position: relative;
+            width: 1280px;
+            border: 1px solid rgba(26, 26, 36, 0.8);
+            z-index: 1;
+        }
+
+        /* Ambient glowing background elements */
+        .slide-container::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 123, 255, 0.08), transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(0, 255, 136, 0.08), transparent 40%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Grid Background specific to Slide 1 */
+        .grid-bg {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: 
+                linear-gradient(rgba(0, 123, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 123, 255, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* 2. CONSISTENT TYPOGRAPHY */
+        .slide-container h1,
+        .slide-container h2,
+        .slide-container h3 {
+            color: #ffffff;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .slide-container p,
+        .slide-container li,
+        .slide-container .subtitle {
+            color: #c2c9d6;
+            position: relative;
+            z-index: 2;
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #007BFF, #00FF88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        .slide-container h1 {
+            font-size: 64px;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+
+        .slide-container .slide-title {
+            font-size: 44px;
+            font-weight: 600;
+            margin-bottom: 40px;
+            text-align: left;
+            width: 100%;
+        }
+
+        .slide-container h3 {
+            font-size: 28px;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+
+        .slide-container p,
+        .slide-container li {
+            font-size: 19px;
+            line-height: 1.6;
+        }
+
+        .slide-container .subtitle {
+            font-size: 24px;
+            font-weight: 400;
+            margin-bottom: 20px;
+            color: #007BFF;
+        }
+
+        .slide-container .content-area {
+            align-items: flex-start;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            justify-content: flex-start;
+            width: 100%;
+            z-index: 2;
+        }
+
+        /* Glassmorphism Classes */
+        .glass-panel {
+            background: rgba(10, 15, 25, 0.3);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 123, 255, 0.2);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            padding: 35px;
+        }
+
+        /* SPECIFIC TRANSPARENT GLOWING CARDS FOR NAMES */
+        .name-card {
+            background: rgba(5, 10, 15, 0.15) !important;
+            backdrop-filter: blur(4px) !important;
+            -webkit-backdrop-filter: blur(4px) !important;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.4), inset 0 0 10px rgba(0, 255, 136, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 30px;
+            text-align: center;
+        }
+
+        .glow-text {
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .green-glow {
+            color: #00FF88;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.8), 0 0 20px rgba(0, 255, 136, 0.5), 0 0 30px rgba(0, 255, 136, 0.3);
+        }
+
+        .blue-glow {
+            color: #007BFF;
+            text-shadow: 0 0 10px rgba(0, 123, 255, 0.8), 0 0 20px rgba(0, 123, 255, 0.5), 0 0 30px rgba(0, 123, 255, 0.3);
+        }
+        
+        .white-glow {
+            color: #ffffff;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.8), 0 0 15px rgba(255, 255, 255, 0.4);
+        }
+
+        /* =========================================
+           3D TILT CARDS & GLOW EFFECTS
+           ========================================= */
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 15px rgba(0, 123, 255, 0.2), 0 8px 32px rgba(0, 0, 0, 0.5); }
+            50% { box-shadow: 0 0 35px rgba(0, 255, 136, 0.3), 0 8px 32px rgba(0, 0, 0, 0.5); }
+            100% { box-shadow: 0 0 15px rgba(0, 123, 255, 0.2), 0 8px 32px rgba(0, 0, 0, 0.5); }
+        }
+
+        .tilt-card {
+            transition: transform 0.15s ease-out, border-color 0.3s ease;
+            transform-style: preserve-3d;
+            position: relative;
+            overflow: hidden;
+            animation: pulseGlow 4s infinite alternate;
+            border: 1px solid rgba(0, 123, 255, 0.4);
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .tilt-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle 250px at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.15), transparent 80%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .tilt-card:hover::before {
+            opacity: 1;
+        }
+
+        .tilt-card:hover {
+            border-color: rgba(0, 255, 136, 0.8) !important;
+            z-index: 20;
+            animation: none;
+            box-shadow: 0 30px 60px rgba(0, 255, 136, 0.3), 0 0 30px rgba(0, 123, 255, 0.4) !important;
+        }
+
+        .tilt-card > * {
+            transform: translateZ(30px);
+        }
+
+        /* Abstract Drawing Animations */
+        @keyframes floatObject {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(2deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+        
+        .floating-drawing {
+            animation: floatObject 8s infinite ease-in-out;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 3. LAYOUT DEFINITIONS */
+        .title-layout {
+            text-align: center;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            z-index: 2;
+        }
+
+        .two-column {
+            align-items: flex-start;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            width: 100%;
+        }
+
+        /* Slide 3 specific exact text list */
+        .exact-text-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px 40px;
+            width: 100%;
+        }
+
+        .exact-text-list li {
+            font-size: 16px;
+            line-height: 1.5;
+            position: relative;
+            padding-left: 20px;
+            color: #dae3f0;
+            background: rgba(10, 15, 25, 0.4);
+            border: 1px solid rgba(0, 123, 255, 0.2);
+            border-radius: 8px;
+            padding: 15px 20px 15px 35px;
+            transition: all 0.3s ease;
+        }
+
+        .exact-text-list li:hover {
+            border-color: rgba(0, 255, 136, 0.5);
+            background: rgba(15, 20, 30, 0.6);
+            transform: translateX(5px);
+        }
+
+        .exact-text-list li::before {
+            content: '•';
+            color: #00FF88;
+            position: absolute;
+            left: 15px;
+            top: 15px;
+            font-size: 20px;
+            line-height: 1;
+        }
+
+        .tiled-content {
+            align-items: stretch;
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .tile {
+            align-items: flex-start;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            justify-content: flex-start;
+            text-align: left;
+        }
+
+        .tile .icon {
+            color: #007BFF;
+            font-size: 40px;
+            margin-bottom: 25px;
+            background: rgba(0, 123, 255, 0.1);
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 1px solid rgba(0, 123, 255, 0.3);
+        }
+
+        /* NEW: STYLES FOR IMAGE CONTAINERS */
+        .image-container {
+            border: 2px solid rgba(0, 123, 255, 0.6);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.5);
+            height: 100%;
+            width: 100%;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden; /* Important to keep border radius clean */
+            padding: 10px; /* Slight padding so image doesn't touch the glowing border */
+        }
+
+        .image-container:hover {
+            border-color: #00FF88;
+        }
+
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* Ensures diagram is not cropped */
+            border-radius: 8px;
+        }
+
+        /* Bleed Image Right Layout modified for LARGER placeholder */
+        .slide-container.large-image-layout {
+            align-items: start;
+            display: grid;
+            gap: 40px;
+            grid-template-columns: 32% 68%; /* MUCH LARGER IMAGE SPACE */
+            padding: 0;
+        }
+
+        .slide-container.large-image-layout > .content-container {
+            padding: 60px 0 60px 40px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .slide-container.large-image-layout > .image-wrapper {
+            height: 100%;
+            overflow: hidden;
+            width: 100%;
+            padding: 40px 40px 40px 0;
+        }
+
+        .slide-container.large-image-layout .bleed-text-side {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        /* Full Central Layout for Slide 6 Upload */
+        .central-upload-layout {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            width: 100%;
+        }
+
+        /* Q&A Layout */
+        .qa-layout {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            width: 100%;
+            text-align: center;
+            z-index: 2;
+            position: relative;
+        }
+
+        .qa-layout h2 {
+            font-size: 110px;
+            margin-bottom: 10px;
+            letter-spacing: 5px;
+            text-shadow: 0 0 30px rgba(0, 123, 255, 0.6);
+        }
+        
+        .qa-layout p {
+            font-size: 28px;
+            color: #00FF88;
+            letter-spacing: 2px;
+            margin-bottom: 50px;
+        }
+
+        .bg-text-giant {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 180px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.02);
+            white-space: nowrap;
+            z-index: 0;
+            pointer-events: none;
+            letter-spacing: 20px;
+        }
+
+        /* LIGHTBOX STYLES */
+        .lightbox-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .lightbox-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .lightbox-img {
+            max-width: 95vw;
+            max-height: 95vh;
+            object-fit: contain;
+            border: 2px solid #00FF88;
+            border-radius: 8px;
+            box-shadow: 0 0 40px rgba(0, 255, 136, 0.4);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .lightbox-overlay.active .lightbox-img {
+            transform: scale(1);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            color: #ffffff;
+            font-size: 50px;
+            cursor: pointer;
+            transition: color 0.2s;
+            font-family: sans-serif;
+            z-index: 10001;
+        }
+
+        .lightbox-close:hover {
+            color: #00FF88;
+        }
+
+        .enlarge-hint {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #00FF88;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            pointer-events: none;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .tilt-card:hover .enlarge-hint {
+            opacity: 1;
+        }
+
+    </style>
+</head>
+<body>
+
+<!-- Custom Mouse Cursor Elements -->
+<div class="custom-cursor" id="custom-cursor"></div>
+<div class="cursor-glow" id="cursor-glow"></div>
+
+<!-- Dynamic Particle Canvas Background -->
+<canvas id="particles-canvas"></canvas>
+
+<!-- Slide 1: Title Slide -->
+<div class="slide-container" id="slide1">
+    <div class="grid-bg"></div>
+
+    <!-- Geometric Drawing 1: Database Cylinders (SVG) -->
+    <svg class="floating-drawing" width="120" height="150" viewBox="0 0 100 120" style="position: absolute; right: 10%; top: 20%; opacity: 0.5;">
+        <ellipse cx="50" cy="20" rx="40" ry="15" fill="none" stroke="#007BFF" stroke-width="2"/>
+        <ellipse cx="50" cy="60" rx="40" ry="15" fill="none" stroke="#007BFF" stroke-width="2"/>
+        <ellipse cx="50" cy="100" rx="40" ry="15" fill="none" stroke="#007BFF" stroke-width="2"/>
+        <path d="M10,20 L10,100 M90,20 L90,100" stroke="#007BFF" stroke-width="2" fill="none"/>
+        <circle cx="50" cy="60" r="3" fill="#00FF88" />
+        <circle cx="50" cy="100" r="3" fill="#00FF88" />
+    </svg>
+
+    <!-- Geometric Drawing 2: Data Network Node (SVG) -->
+    <svg class="floating-drawing" width="160" height="160" viewBox="0 0 150 150" style="position: absolute; left: 8%; bottom: 15%; opacity: 0.4; animation-delay: 2s;">
+        <circle cx="20" cy="75" r="6" fill="#00FF88"/>
+        <circle cx="75" cy="20" r="8" fill="#00FF88"/>
+        <circle cx="130" cy="75" r="6" fill="#00FF88"/>
+        <circle cx="75" cy="130" r="8" fill="#00FF88"/>
+        <circle cx="75" cy="75" r="14" fill="none" stroke="#007BFF" stroke-width="2"/>
+        <line x1="26" y1="75" x2="61" y2="75" stroke="#007BFF" stroke-width="2" stroke-dasharray="4"/>
+        <line x1="124" y1="75" x2="89" y2="75" stroke="#007BFF" stroke-width="2" stroke-dasharray="4"/>
+        <line x1="75" y1="28" x2="75" y2="61" stroke="#007BFF" stroke-width="2" stroke-dasharray="4"/>
+        <line x1="75" y1="122" x2="75" y2="89" stroke="#007BFF" stroke-width="2" stroke-dasharray="4"/>
+    </svg>
+
+    <div class="title-layout">
+        <h1 style="margin-bottom: 10px;">University Management <br><span class="text-gradient">Database System</span></h1>
+        <p class="subtitle" style="margin-bottom: 20px;">A Comprehensive Data Engineering Project</p>
+        
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 15px; margin-top: 15px; width: 100%;">
+            
+            <!-- NEW PROJECT OBJECTIVE CARD IN SLIDE 1 -->
+            <div class="glass-panel tilt-card name-card" style="padding: 15px 35px; border-color: rgba(0, 255, 136, 0.4); max-width: 800px;">
+                <span style="font-size: 13px; color: #00FF88; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 2px;">Project Objective</span>
+                <span class="glow-text white-glow" style="font-size: 17px; font-weight: 500; line-height: 1.4;">To design, normalize, and implement a robust relational database capable of efficiently managing a comprehensive university ecosystem.</span>
+            </div>
+
+            <!-- Mentors Card -->
+            <div class="glass-panel tilt-card name-card" style="padding: 15px 35px; border-color: rgba(0, 123, 255, 0.5);">
+                <span style="font-size: 12px; color: #c2c9d6; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 2px;">Presented To</span>
+                <div style="display: flex; gap: 20px; align-items: center; justify-content: center;">
+                    <span class="glow-text blue-glow" style="font-size: 20px;">Dr. Tarek Mohamed</span>
+                    <span style="color: rgba(0, 123, 255, 0.4); font-size: 18px;">|</span>
+                    <span class="glow-text blue-glow" style="font-size: 20px;">Eng. Eman</span>
+                    <span style="color: rgba(0, 123, 255, 0.4); font-size: 18px;">|</span>
+                    <span class="glow-text blue-glow" style="font-size: 20px;">Eng. Bassant</span>
+                </div>
+            </div>
+
+            <!-- Presenter Card -->
+            <div class="glass-panel tilt-card name-card" style="padding: 10px 25px; min-width: 0; border-color: rgba(0, 255, 136, 0.4);">
+                <span style="font-size: 10px; color: #c2c9d6; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px;">Presented By</span>
+                <span class="glow-text green-glow" style="font-size: 16px;">Youssef Mohamed Helmy</span>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Slide 2: Project Abstract & Methodology -->
+<div class="slide-container" id="slide2">
+    <!-- Beautiful geometric background layer -->
+    <svg class="floating-drawing" width="300" height="300" viewBox="0 0 100 100" style="position: absolute; left: -50px; top: -50px; opacity: 0.1; z-index: 0;">
+        <polygon points="50,5 95,25 95,75 50,95 5,75 5,25" fill="none" stroke="#007BFF" stroke-width="1"/>
+        <polygon points="50,15 85,32 85,68 50,85 15,68 15,32" fill="none" stroke="#00FF88" stroke-width="0.5"/>
+    </svg>
+    <svg class="floating-drawing" width="200" height="200" viewBox="0 0 100 100" style="position: absolute; right: -20px; bottom: -20px; opacity: 0.15; animation-delay: 3s; z-index: 0;">
+        <circle cx="50" cy="50" r="40" fill="none" stroke="#00FF88" stroke-width="1" stroke-dasharray="5 5"/>
+        <circle cx="50" cy="50" r="30" fill="none" stroke="#007BFF" stroke-width="1"/>
+    </svg>
+
+    <h2 class="slide-title">Project Abstract & <span class="text-gradient">Methodology</span></h2>
+    <div class="content-area">
+        <p style="margin-bottom: 30px; font-size: 21px;">This project aims to design and implement a robust relational database for a university ecosystem. Our process followed three main engineering phases:</p>
+        
+        <div class="tiled-content">
+            <div class="tile glass-panel tilt-card">
+                <div class="icon"><i class="fa-solid fa-project-diagram"></i></div>
+                <h3>Phase 1</h3>
+                <p><strong>Requirement Analysis & Conceptual Design</strong><br>Identifying core entities and relationships, resulting in a comprehensive Entity Relationship Diagram (ERD).</p>
+            </div>
+            <div class="tile glass-panel tilt-card">
+                <div class="icon"><i class="fa-solid fa-sitemap"></i></div>
+                <h3>Phase 2</h3>
+                <p><strong>Logical Design</strong><br>Executing precise schema mapping and normalization to eliminate redundancy and ensure robust data integrity.</p>
+            </div>
+            <div class="tile glass-panel tilt-card">
+                <div class="icon"><i class="fa-solid fa-server"></i></div>
+                <h3>Phase 3</h3>
+                <p><strong>Physical Implementation</strong><br>Translating logical structures into optimal SQL code, defining constraints, and performing query optimization.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 3: System Requirements -->
+<div class="slide-container" id="slide3">
+    <h2 class="slide-title">Business Requirements <span class="text-gradient">(Database Universe)</span></h2>
+    <div class="content-area" style="width: 100%;">
+        <ul class="exact-text-list">
+            <li>The University consists of several Colleges; each has a unique Name, Code, and a Dean.</li>
+            <li>Each College hosts multiple Departments. Departments have a unique DName, DNumber (ID), and multiple Locations.</li>
+            <li>Instructors (Professors) work for one Department. Each Instructor has a SSN, Name (Fname, Lname), Rank, and Salary.</li>
+            <li>One Instructor is assigned to Manage each Department with a specific 'Start Date'.</li>
+            <li>Each Instructor has a supervisor (Self-referencing relationship).</li>
+            <li>Students are enrolled in the University. Each student has a unique Student_ID, Name, Gender, Birth_Date, and Major.</li>
+            <li>A Student belongs to one primary Department but can enroll in multiple Courses.</li>
+            <li>Courses have a CName, unique CNumber, and Credits. A Course is offered by one Department.</li>
+            <li>Courses may have one or more Prerequisites (Self-referencing relationship).</li>
+            <li>We track the 'Grade' for each student in each course they attend.</li>
+            <li>Instructors may have Dependents (for insurance purposes). Each dependent has a Name, Gender, and Birth_Date. If the instructor leaves, dependent data is deleted (On Delete Cascade).</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Slide 4: Conceptual Design ERD (MUCH LARGER UPLOAD SPACE) -->
+<div class="slide-container" id="slide4">
+    <h2 class="slide-title" style="text-align: center; margin-bottom: 20px;">Conceptual <span class="text-gradient">Design</span></h2>
+    
+    <div class="content-area central-upload-layout">
+        
+        <div class="glass-panel tilt-card name-card" style="padding: 15px 30px; border-color: rgba(0, 123, 255, 0.4); margin-bottom: 25px; width: 90%; max-width: 900px;">
+            <span style="font-size: 13px; color: #007BFF; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 2px; display: block; text-align: center;">Entity Relationship Diagram (ERD)</span>
+            <span class="glow-text white-glow" style="font-size: 17px; font-weight: 500; display: block; text-align: center;">This diagram illustrates the entities (Student, Instructor, Department, Course, Dependent) and their complex relationships (M:N Enrollment, 1:N Affiliation, and Recursive Prerequisite loops).</span>
+        </div>
+
+        <div class="tilt-card" style="height: 480px; width: 95%; margin: 0 auto; border: 2px solid rgba(0, 123, 255, 0.6); border-radius: 16px; overflow: hidden; display: flex; justify-content: center; align-items: center; background: #ffffff; padding: 20px; cursor: pointer;" onclick="openLightbox('erd.jpeg')">
+            <img src="erd.jpeg" alt="ERD Diagram" style="width: 100%; height: 100%; object-fit: contain; object-position: center; image-rendering: -webkit-optimize-contrast;">
+            <div class="enlarge-hint"><i class="fa-solid fa-expand"></i> Click to Enlarge</div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 5: Relational Schema Mapping (MUCH LARGER UPLOAD SPACE) -->
+<div class="slide-container" id="slide5">
+    <h2 class="slide-title" style="text-align: center; margin-bottom: 20px;">Database Schema <span class="text-gradient">(Logical Design)</span></h2>
+    
+    <div class="content-area central-upload-layout">
+        
+        <div class="glass-panel tilt-card name-card" style="padding: 15px 30px; border-color: rgba(0, 123, 255, 0.4); margin-bottom: 25px; width: 90%; max-width: 900px;">
+            <span style="font-size: 13px; color: #007BFF; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 2px; display: block; text-align: center;">Relational Schema Mapping</span>
+            <span class="glow-text white-glow" style="font-size: 17px; font-weight: 500; display: block; text-align: center;">The transformation from conceptual design to a normalized schema. This mapping defines exact tabular structures, highlights PKs and FKs to enforce referential integrity.</span>
+        </div>
+
+        <div class="tilt-card" style="height: 480px; width: 95%; margin: 0 auto; border: 2px solid rgba(0, 123, 255, 0.6); border-radius: 16px; overflow: hidden; display: flex; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.8); padding: 10px; cursor: pointer;" onclick="openLightbox('10.png.png')">
+            <img src="10.png.png" alt="Database Schema" style="width: 100%; height: 100%; object-fit: contain; object-position: center;">
+            <div class="enlarge-hint"><i class="fa-solid fa-expand"></i> Click to Enlarge</div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 6: Create tables codes -->
+<div class="slide-container" id="slide6">
+    <h2 class="slide-title" style="text-align: center; margin-bottom: 20px;">SQL Implementation: <span class="text-gradient">Create tables codes</span></h2>
+    
+    <div class="content-area central-upload-layout">
+        <div class="glass-panel tilt-card name-card" style="padding: 15px 30px; border-color: rgba(0, 255, 136, 0.4); margin-bottom: 25px; width: 90%; max-width: 900px;">
+            <span style="font-size: 13px; color: #00FF88; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 2px; display: block; text-align: center;">Data Definition Language (DDL)</span>
+            <span class="glow-text white-glow" style="font-size: 17px; font-weight: 500; display: block; text-align: center;">Establishing the physical structure of the database, defining data types, and setting up primary/foreign key constraints.</span>
+        </div>
+
+        <div class="tilt-card" style="height: 420px; width: 95%; margin: 0 auto; border: 2px solid rgba(0, 255, 136, 0.6); border-radius: 16px; overflow: hidden; display: flex; justify-content: center; align-items: center; background: #ffffff; padding: 10px; cursor: pointer;" onclick="openLightbox('frist image.jpeg')">
+            <img src="frist image.jpeg" alt="Create Tables SQL" style="width: 100%; height: 100%; object-fit: contain; object-position: center; image-rendering: -webkit-optimize-contrast;">
+            <div class="enlarge-hint"><i class="fa-solid fa-expand"></i> Click to Enlarge</div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 7: Insert values codes -->
+<div class="slide-container" id="slide7">
+    <h2 class="slide-title" style="text-align: center; margin-bottom: 20px;">SQL Implementation: <span class="text-gradient">Insert values codes</span></h2>
+    
+    <div class="content-area central-upload-layout">
+        <div class="glass-panel tilt-card name-card" style="padding: 15px 30px; border-color: rgba(0, 123, 255, 0.4); margin-bottom: 25px; width: 90%; max-width: 900px;">
+            <span style="font-size: 13px; color: #007BFF; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 2px; display: block; text-align: center;">Data Manipulation Language (DML)</span>
+            <span class="glow-text white-glow" style="font-size: 17px; font-weight: 500; display: block; text-align: center;">Populating the relational tables with initial mock data to simulate a live university environment.</span>
+        </div>
+
+        <div class="tilt-card" style="height: 420px; width: 95%; margin: 0 auto; border: 2px solid rgba(0, 123, 255, 0.6); border-radius: 16px; overflow: hidden; display: flex; justify-content: center; align-items: center; background: #ffffff; padding: 10px; cursor: pointer;" onclick="openLightbox('second image.jpeg')">
+            <img src="second image.jpeg" alt="Insert Values SQL" style="width: 100%; height: 100%; object-fit: contain; object-position: center; image-rendering: -webkit-optimize-contrast;">
+            <div class="enlarge-hint"><i class="fa-solid fa-expand"></i> Click to Enlarge</div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 8: Select commands -->
+<div class="slide-container" id="slide8">
+    <h2 class="slide-title" style="text-align: center; margin-bottom: 20px;">Data Retrieval: <span class="text-gradient">Select commands</span></h2>
+    
+    <div class="content-area central-upload-layout">
+        <div class="glass-panel tilt-card name-card" style="padding: 15px 30px; border-color: rgba(0, 255, 136, 0.4); margin-bottom: 25px; width: 90%; max-width: 900px;">
+            <span style="font-size: 13px; color: #00FF88; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 2px; display: block; text-align: center;">Data Query Language (DQL)</span>
+            <span class="glow-text white-glow" style="font-size: 17px; font-weight: 500; display: block; text-align: center;">Executing complex queries utilizing JOINs, aggregations, and filtering to extract meaningful business intelligence.</span>
+        </div>
+
+        <div class="tilt-card" style="height: 420px; width: 95%; margin: 0 auto; border: 2px solid rgba(0, 255, 136, 0.6); border-radius: 16px; overflow: hidden; display: flex; justify-content: center; align-items: center; background: #ffffff; padding: 10px; cursor: pointer;" onclick="openLightbox('third image.jpeg')">
+            <img src="third image.jpeg" alt="Select Commands SQL" style="width: 100%; height: 100%; object-fit: contain; object-position: center; image-rendering: -webkit-optimize-contrast;">
+            <div class="enlarge-hint"><i class="fa-solid fa-expand"></i> Click to Enlarge</div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 9: The output for select commands -->
+<div class="slide-container" id="slide9">
+    <h2 class="slide-title" style="text-align: center; margin-bottom: 20px;">Query Results: <span class="text-gradient">The output for select commands</span></h2>
+    
+    <div class="content-area central-upload-layout">
+        <div class="glass-panel tilt-card name-card" style="padding: 15px 30px; border-color: rgba(0, 123, 255, 0.4); margin-bottom: 25px; width: 90%; max-width: 900px;">
+            <span style="font-size: 13px; color: #007BFF; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 2px; display: block; text-align: center;">Result Sets</span>
+            <span class="glow-text white-glow" style="font-size: 17px; font-weight: 500; display: block; text-align: center;">Visualizing the generated data tables resulting from the execution of the previous SELECT statements.</span>
+        </div>
+
+        <div class="tilt-card" style="height: 420px; width: 95%; margin: 0 auto; border: 2px solid rgba(0, 123, 255, 0.6); border-radius: 16px; overflow: hidden; display: flex; justify-content: center; align-items: center; background: #ffffff; padding: 10px; cursor: pointer;" onclick="openLightbox('11.jpeg')">
+            <img src="11.jpeg" alt="Output Results" style="width: 100%; height: 100%; object-fit: contain; object-position: center; image-rendering: -webkit-optimize-contrast;">
+            <div class="enlarge-hint"><i class="fa-solid fa-expand"></i> Click to Enlarge</div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 10: Team Members -->
+<div class="slide-container" id="slide10">
+    <div class="content-area" style="align-items: center; justify-content: center; width: 100%;">
+        <h2 class="slide-title" style="text-align: center; margin-bottom: 30px; width: 100%;">Project Development <span class="text-gradient">Team</span></h2>
+        
+        <div style="display: flex; flex-direction: column; align-items: center; margin-bottom: 40px; width: 100%;">
+            <h3 style="color: #007BFF; margin-bottom: 15px; text-shadow: 0 0 10px rgba(0,123,255,0.5);">Team Leader</h3>
+            <div class="glass-panel tilt-card name-card" style="padding: 12px 30px; border-color: rgba(0, 255, 136, 0.6); display: inline-flex;">
+                <span class="glow-text green-glow" style="font-size: 22px; text-align: center; display: block;">Youssef Mohamed Helmy</span>
+            </div>
+        </div>
+        
+        <div style="display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 900px;">
+            <h3 style="color: #00FF88; margin-bottom: 20px; text-shadow: 0 0 10px rgba(0,255,136,0.5);">Development Members</h3>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; width: 100%;">
+                <div class="glass-panel tilt-card name-card" style="padding: 12px 15px;"><span class="glow-text white-glow" style="font-size: 16px;">Anas Abdelrahm Mohamed</span></div>
+                <div class="glass-panel tilt-card name-card" style="padding: 12px 15px;"><span class="glow-text white-glow" style="font-size: 16px;">Abdallah Mohamed Mohamed</span></div>
+                <div class="glass-panel tilt-card name-card" style="padding: 12px 15px;"><span class="glow-text white-glow" style="font-size: 16px;">Abdelrahm Emad</span></div>
+                <div class="glass-panel tilt-card name-card" style="padding: 12px 15px;"><span class="glow-text white-glow" style="font-size: 16px;">Islam Roshdy</span></div>
+                <div class="glass-panel tilt-card name-card" style="padding: 12px 15px;"><span class="glow-text white-glow" style="font-size: 16px;">Kareem Mostafa Tawfik</span></div>
+                <div class="glass-panel tilt-card name-card" style="padding: 12px 15px;"><span class="glow-text white-glow" style="font-size: 16px;">Reem Saied Ahmed</span></div>
+                <div class="glass-panel tilt-card name-card" style="padding: 12px 15px;"><span class="glow-text white-glow" style="font-size: 16px;">Yahia Mostafa Yahia</span></div>
+                <div class="glass-panel tilt-card name-card" style="padding: 12px 15px;"><span class="glow-text white-glow" style="font-size: 16px;">Mohamed Samir</span></div>
+                <div class="glass-panel tilt-card name-card" style="padding: 12px 15px;"><span class="glow-text white-glow" style="font-size: 16px;">Ahmed mosa elsayed</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 11: Acknowledgments -->
+<div class="slide-container" id="slide11" style="border: 1px solid rgba(0, 255, 136, 0.4);">
+    <div class="bg-text-giant">GRATITUDE</div>
+    
+    <h2 class="slide-title" style="text-align: center;">Special <span class="text-gradient">Thanks</span></h2>
+    <div class="content-area" style="align-items: center;">
+        <p style="margin-bottom: 50px; font-size: 24px; text-align: center; color: #ffffff;">We would like to express our deepest gratitude to:</p>
+        
+        <div style="display: flex; gap: 40px; width: 100%; margin-bottom: 50px; flex-wrap: wrap; justify-content: center;">
+            <div class="glass-panel tilt-card name-card" style="border-color: rgba(0, 123, 255, 0.8); flex: 1; min-width: 250px; padding: 40px 20px; box-shadow: 0 0 30px rgba(0, 123, 255, 0.2);">
+                <span class="glow-text blue-glow" style="font-size: 32px; margin-bottom: 10px; display: block;">Dr. Tarek Mohamed</span>
+                <span style="font-size: 16px; color: #c2c9d6; font-weight: normal;">For his invaluable guidance and mentorship</span>
+            </div>
+            <div class="glass-panel tilt-card name-card" style="border-color: rgba(0, 255, 136, 0.8); flex: 1; min-width: 200px; padding: 40px 20px; box-shadow: 0 0 30px rgba(0, 255, 136, 0.2);">
+                <span class="glow-text green-glow" style="font-size: 32px; margin-bottom: 10px; display: block;">Eng. Eman</span>
+                <span style="font-size: 16px; color: #c2c9d6; font-weight: normal;">For her continuous support and assistance</span>
+            </div>
+            <div class="glass-panel tilt-card name-card" style="border-color: rgba(0, 255, 136, 0.8); flex: 1; min-width: 200px; padding: 40px 20px; box-shadow: 0 0 30px rgba(0, 255, 136, 0.2);">
+                <span class="glow-text green-glow" style="font-size: 32px; margin-bottom: 10px; display: block;">Eng. Bassant</span>
+                <span style="font-size: 16px; color: #c2c9d6; font-weight: normal;">For her technical support and insights</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 12: Q&A -->
+<div class="slide-container" id="slide12" style="box-shadow: 0 0 100px rgba(0, 123, 255, 0.2) inset;">
+    <div class="grid-bg" style="opacity: 0.5;"></div>
+    <div class="qa-layout">
+        <h2 class="text-gradient">Q & A</h2>
+        <p>Thank you for your time and attention</p>
+        
+        <div class="glass-panel tilt-card name-card" style="display: inline-flex; margin-top: 30px; padding: 30px 60px; border-color: rgba(0, 255, 136, 0.8); box-shadow: 0 0 40px rgba(0, 255, 136, 0.3);">
+            <p style="margin: 0; color: #ffffff; font-size: 26px; font-weight: 500;" class="glow-text white-glow">University Management Database System <span style="margin: 0 15px; color: rgba(255,255,255,0.3);">|</span> <span class="green-glow">2026</span></p>
+        </div>
+    </div>
+</div>
+
+<!-- Fullscreen Lightbox Overlay -->
+<div class="lightbox-overlay" id="lightbox">
+    <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
+    <img id="lightbox-img" class="lightbox-img" src="" alt="Fullscreen View">
+</div>
+
+<!-- SCRIPTS FOR 3D CARDS & PARTICLE BACKGROUND -->
+<script>
+    /* =========================================
+       1. 3D TILT EFFECT & DYNAMIC SHINE
+       ========================================= */
+    document.querySelectorAll('.tilt-card').forEach(card => {
+        card.addEventListener('mousemove', e => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            
+            const rotateX = ((y - centerY) / centerY) * -12; 
+            const rotateY = ((x - centerX) / centerX) * 12;
+
+            card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.03, 1.03, 1.03)`;
+            
+            card.style.setProperty('--x', `${x}px`);
+            card.style.setProperty('--y', `${y}px`);
+        });
+
+        card.addEventListener('mouseleave', () => {
+            card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+            card.style.setProperty('--x', `50%`);
+            card.style.setProperty('--y', `50%`);
+        });
+    });
+
+    /* =========================================
+       2. PARTICLE NETWORK BACKGROUND
+       ========================================= */
+    const canvas = document.getElementById('particles-canvas');
+    const ctx = canvas.getContext('2d');
+    
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let particlesArray = [];
+    const numberOfParticles = 80;
+
+    class Particle {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.size = Math.random() * 2 + 1;
+            this.speedX = (Math.random() * 1) - 0.5;
+            this.speedY = (Math.random() * 1) - 0.5;
+        }
+
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+
+            if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+            if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+        }
+
+        draw() {
+            ctx.fillStyle = 'rgba(0, 123, 255, 0.8)';
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    function initParticles() {
+        particlesArray = [];
+        for (let i = 0; i < numberOfParticles; i++) {
+            particlesArray.push(new Particle());
+        }
+    }
+
+    function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        for (let i = 0; i < particlesArray.length; i++) {
+            particlesArray[i].update();
+            particlesArray[i].draw();
+            
+            for (let j = i; j < particlesArray.length; j++) {
+                const dx = particlesArray[i].x - particlesArray[j].x;
+                const dy = particlesArray[i].y - particlesArray[j].y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance < 150) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = `rgba(0, 255, 136, ${1 - distance/150})`; 
+                    ctx.lineWidth = 0.5;
+                    ctx.moveTo(particlesArray[i].x, particlesArray[i].y);
+                    ctx.lineTo(particlesArray[j].x, particlesArray[j].y);
+                    ctx.stroke();
+                }
+            }
+        }
+        requestAnimationFrame(animateParticles);
+    }
+
+    window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        initParticles();
+    });
+
+    initParticles();
+    animateParticles();
+
+    /* =========================================
+       3. CUSTOM MOUSE CURSOR TRACKING
+       ========================================= */
+    const customCursor = document.getElementById('custom-cursor');
+    const cursorGlow = document.getElementById('cursor-glow');
+
+    document.addEventListener('mousemove', (e) => {
+        customCursor.style.left = e.clientX + 'px';
+        customCursor.style.top = e.clientY + 'px';
+        
+        // Add a slight delay to the glow for a smooth trailing effect
+        setTimeout(() => {
+            cursorGlow.style.left = e.clientX + 'px';
+            cursorGlow.style.top = e.clientY + 'px';
+        }, 50);
+    });
+
+    // Expand cursor when hovering over interactive elements
+    const interactiveElements = document.querySelectorAll('a, .tilt-card, .upload-placeholder, .lightbox-close');
+    interactiveElements.forEach(el => {
+        el.addEventListener('mouseenter', () => {
+            customCursor.style.width = '30px';
+            customCursor.style.height = '30px';
+            cursorGlow.style.width = '100px';
+            cursorGlow.style.height = '100px';
+            customCursor.style.borderColor = '#007BFF';
+            customCursor.style.boxShadow = '0 0 15px #007BFF, inset 0 0 10px #007BFF';
+        });
+        el.addEventListener('mouseleave', () => {
+            customCursor.style.width = '20px';
+            customCursor.style.height = '20px';
+            cursorGlow.style.width = '80px';
+            cursorGlow.style.height = '80px';
+            customCursor.style.borderColor = '#00FF88';
+            customCursor.style.boxShadow = '0 0 10px #00FF88, inset 0 0 5px #00FF88';
+        });
+    });
+
+    /* =========================================
+       4. LIGHTBOX FUNCTIONALITY
+       ========================================= */
+    const lightboxContainer = document.getElementById('lightbox');
+    const lightboxImage = document.getElementById('lightbox-img');
+
+    function openLightbox(imageSrc) {
+        lightboxImage.src = imageSrc;
+        lightboxContainer.classList.add('active');
+    }
+
+    function closeLightbox() {
+        lightboxContainer.classList.remove('active');
+        setTimeout(() => {
+            lightboxImage.src = ''; // Clear image after animation
+        }, 300);
+    }
+
+    // Close lightbox when clicking outside the image
+    lightboxContainer.addEventListener('click', (e) => {
+        if (e.target === lightboxContainer) {
+            closeLightbox();
+        }
+    });
+
+    // Close lightbox on Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && lightboxContainer.classList.contains('active')) {
+            closeLightbox();
+        }
+    });
+
+</script>
+
+</body>
+</html>
